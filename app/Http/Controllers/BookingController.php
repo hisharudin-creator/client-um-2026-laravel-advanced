@@ -2,9 +2,16 @@
 
 namespace App\Http\Controllers;
 
+<<<<<<< HEAD
 use App\Actions\CancelBooking;
 use App\Actions\CreateBooking;
 use App\Data\BookingData;
+=======
+use App\Actions\ChangeBookingStatus;
+use App\Actions\CreateBooking;
+use App\Data\BookingData;
+use App\Enums\BookingStatus;
+>>>>>>> bbb5ff9 (Refactor booking management and introduce idempotency handling)
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use Illuminate\Http\RedirectResponse;
