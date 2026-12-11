@@ -2,10 +2,7 @@
 
 namespace App\Models;
 
-<<<<<<< HEAD
 use App\Events\BookingChanged;
-=======
->>>>>>> bbb5ff9 (Refactor booking management and introduce idempotency handling)
 use App\Models\Concerns\BelongsToTenant;
 use App\Models\Concerns\HasUuid;
 use Carbon\CarbonImmutable;

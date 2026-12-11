@@ -2,16 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
-<<<<<<< HEAD
 use App\Actions\CancelBooking;
-use App\Actions\CreateBooking;
-use App\Data\BookingData;
-=======
 use App\Actions\ChangeBookingStatus;
 use App\Actions\CreateBooking;
 use App\Data\BookingData;
 use App\Enums\BookingStatus;
->>>>>>> bbb5ff9 (Refactor booking management and introduce idempotency handling)
 use App\Http\Controllers\Controller;
 use App\Http\Resources\BookingResource;
 use App\Models\Booking;
@@ -46,17 +41,27 @@ class BookingController extends Controller
 
         $facility = Facility::where('uuid', $data['facility'])->firstOrFail();
 
-        $booking = $createBooking->handle($request->user(), $facility, BookingData::from($data));
+        $booking = $createBooking->handle(
+            $request->user(),
+            $facility,
+            BookingData::from($data)
+        );
 
-        return (new BookingResource($booking->load(['user', 'facility'])))->response()->setStatusCode(201);
+        return (new BookingResource($booking->load(['user', 'facility'])))
+            ->response()
+            ->setStatusCode(201);
     }
 
-    public function cancel(Request $request, Booking $booking, CancelBooking $cancelBooking): JsonResponse
-    {
+    public function cancel(
+        Request $request,
+        Booking $booking,
+        CancelBooking $cancelBooking
+    ): JsonResponse {
         abort_unless($booking->user_id === $request->user()->id, 403);
 
         $cancelBooking->handle($booking, $request->user());
 
-        return (new BookingResource($booking->load(['user', 'facility'])))->response();
+        return (new BookingResource($booking->load(['user', 'facility'])))
+            ->response();
     }
 }

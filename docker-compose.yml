@@ -1,5 +1,6 @@
 
 # Tempah local services. Ports are overridable from .env
+
 services:
   app:
     build:
@@ -20,23 +21,23 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       CALENDAR_URL: http://calendar:8089
-<<<<<<< HEAD
-      # Mail goes to Mailpit: open http://localhost:8025 to read it.
+
+      # Mailpit
       MAIL_MAILER: smtp
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
-      # Inside Docker the app reaches Reverb by its service name; the browser still uses localhost.
+
+      # Reverb
       REVERB_HOST: reverb
-=======
-      MAIL_MAILER: smtp
-      MAIL_HOST: mailpit
-      MAIL_PORT: 1025
->>>>>>> bbb5ff9 (Refactor booking management and introduce idempotency handling)
+      REVERB_PORT: 8090
+      REVERB_SCHEME: http
+
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8000/up"]
       interval: 10s
       timeout: 3s
       retries: 10
+
     depends_on:
       postgres:
         condition: service_healthy
@@ -49,6 +50,7 @@ services:
       dockerfile: Dockerfile
     image: tempah-app
     restart: unless-stopped
+    working_dir: /app
     command: php -S 0.0.0.0:8089 docker/calendar/server.php
     ports:
       - "${FORWARD_CALENDAR_PORT:-8089}:8089"
@@ -59,6 +61,29 @@ services:
       CALENDAR_LATENCY_MS: 2500
     healthcheck:
       disable: true
+
+  # Laravel Reverb WebSocket Server
+  reverb:
+    image: tempah-app
+    restart: unless-stopped
+    working_dir: /app
+    command: php artisan reverb:start --host=0.0.0.0 --port=8090
+    ports:
+      - "${FORWARD_REVERB_PORT:-8090}:8090"
+    volumes:
+      - .:/app
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REVERB_SERVER_HOST: 0.0.0.0
+      REVERB_SERVER_PORT: 8090
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   postgres:
     image: postgres:16
@@ -89,36 +114,6 @@ services:
       timeout: 3s
       retries: 10
 
-  # WebSockets for live calendars (Lab 13). The browser connects to localhost:8080.
-  reverb:
-    image: tempah-app
-    restart: unless-stopped
-    command: php artisan reverb:start --host=0.0.0.0 --port=8080
-    ports:
-      - "${FORWARD_REVERB_PORT:-8080}:8080"
-    volumes:
-      - .:/app
-    environment:
-      DB_HOST: postgres
-      REDIS_HOST: redis
-    depends_on:
-      - app
-
-  # Day 3 onward. Uncomment when the course gets there.
-  # horizon:
-  #   image: tempah-app
-  #   command: php artisan horizon
-  #   volumes:
-  #     - .:/app
-  #   environment:
-  #     DB_HOST: postgres
-  #     REDIS_HOST: redis
-  #     CALENDAR_URL: http://calendar:8089
-  #     MAIL_MAILER: smtp
-  #     MAIL_HOST: mailpit
-  #     MAIL_PORT: 1025
-
-  # Catches every email the app sends. Read them at http://localhost:8025.
   mailpit:
     image: axllent/mailpit
     ports:

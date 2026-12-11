@@ -1,17 +1,11 @@
 <?php
-
 namespace App\Http\Controllers;
 
-<<<<<<< HEAD
 use App\Actions\CancelBooking;
-use App\Actions\CreateBooking;
-use App\Data\BookingData;
-=======
 use App\Actions\ChangeBookingStatus;
 use App\Actions\CreateBooking;
 use App\Data\BookingData;
 use App\Enums\BookingStatus;
->>>>>>> bbb5ff9 (Refactor booking management and introduce idempotency handling)
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use Illuminate\Http\RedirectResponse;
@@ -30,9 +24,15 @@ class BookingController extends Controller
         return view('bookings.index', compact('bookings'));
     }
 
-    public function store(StoreBookingRequest $request, CreateBooking $createBooking): RedirectResponse
-    {
-        $booking = $createBooking->handle($request->user(), $request->facility(), BookingData::from($request->validated()));
+    public function store(
+        StoreBookingRequest $request,
+        CreateBooking $createBooking
+    ): RedirectResponse {
+        $booking = $createBooking->handle(
+            $request->user(),
+            $request->facility(),
+            BookingData::from($request->validated())
+        );
 
         return redirect()->route('bookings.show', $booking)
             ->with('status', 'Booking received. An admin will confirm it shortly.');
@@ -40,17 +40,30 @@ class BookingController extends Controller
 
     public function show(Booking $booking): View
     {
-        $booking->load(['facility.building', 'user', 'approver', 'transitions.user']);
+        $booking->load([
+            'facility.building',
+            'user',
+            'approver',
+            'transitions.user',
+        ]);
 
         return view('bookings.show', compact('booking'));
     }
 
-    public function cancel(Request $request, Booking $booking, CancelBooking $cancelBooking): RedirectResponse
-    {
-        abort_unless($booking->user_id === $request->user()->id || $request->user()->isAdmin(), 403);
+    public function cancel(
+        Request $request,
+        Booking $booking,
+        CancelBooking $cancelBooking
+    ): RedirectResponse {
+        abort_unless(
+            $booking->user_id === $request->user()->id
+            || $request->user()->isAdmin(),
+            403
+        );
 
         $cancelBooking->handle($booking, $request->user());
 
-        return redirect()->route('bookings.index')->with('status', 'Booking cancelled.');
+        return redirect()->route('bookings.index')
+            ->with('status', 'Booking cancelled.');
     }
 }

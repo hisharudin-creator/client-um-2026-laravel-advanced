@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\Admin\ApprovalController;
@@ -8,34 +9,65 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\WaitlistController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\WaitlistController;
 
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [LoginController::class, 'show'])->name('login');
+    Route::get('/login', [LoginController::class, 'show'])
+        ->name('login');
+
     Route::post('/login', [LoginController::class, 'store']);
 });
 
-Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+Route::post('/logout', [LoginController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
 
 Route::middleware(['auth', 'tenant'])->group(function () {
+
     Route::redirect('/', '/facilities');
 
-    Route::get('/facilities', [FacilityController::class, 'index'])->name('facilities.index');
-    Route::get('/facilities/{facility}', [FacilityController::class, 'show'])->name('facilities.show');
+    // Facilities
+    Route::get('/facilities', [FacilityController::class, 'index'])
+        ->name('facilities.index');
 
-    Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
-    Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
-    Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
-    Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
-    Route::post('/waitlist', [WaitlistController::class, 'store'])->name('waitlist.store');
+    Route::get('/facilities/{facility}', [FacilityController::class, 'show'])
+        ->name('facilities.show');
 
+    // Bookings
+    Route::get('/bookings', [BookingController::class, 'index'])
+        ->name('bookings.index');
 
+    Route::post('/bookings', [BookingController::class, 'store'])
+        ->name('bookings.store');
 
-    Route::middleware('can:admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/dashboard', DashboardController::class)->name('dashboard');
-        Route::get('/approvals', [ApprovalController::class, 'index'])->name('approvals.index');
-        Route::post('/approvals/{booking}/approve', [ApprovalController::class, 'approve'])->name('approvals.approve');
-        Route::post('/approvals/{booking}/reject', [ApprovalController::class, 'reject'])->name('approvals.reject');
-        Route::get('/reports/usage.csv', UsageExportController::class)->name('reports.usage');
-    });
+    Route::get('/bookings/{booking}', [BookingController::class, 'show'])
+        ->name('bookings.show');
+
+    Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])
+        ->name('bookings.cancel');
+
+    // Waitlist
+    Route::post('/waitlist', [WaitlistController::class, 'store'])
+        ->name('waitlist.store');
+
+    // Admin
+    Route::middleware('can:admin')
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
+
+            Route::get('/dashboard', DashboardController::class)
+                ->name('dashboard');
+
+            Route::get('/approvals', [ApprovalController::class, 'index'])
+                ->name('approvals.index');
+
+            Route::post('/approvals/{booking}/approve', [ApprovalController::class, 'approve'])
+                ->name('approvals.approve');
+
+            Route::post('/approvals/{booking}/reject', [ApprovalController::class, 'reject'])
+                ->name('approvals.reject');
+
+            Route::get('/reports/usage.csv', UsageExportController::class)
+                ->name('reports.usage');
+        });
 });
