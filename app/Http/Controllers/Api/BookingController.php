@@ -3,10 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Actions\CancelBooking;
-use App\Actions\ChangeBookingStatus;
 use App\Actions\CreateBooking;
 use App\Data\BookingData;
-use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\BookingResource;
 use App\Models\Booking;

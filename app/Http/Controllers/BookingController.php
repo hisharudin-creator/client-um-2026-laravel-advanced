@@ -1,11 +1,10 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Actions\CancelBooking;
-use App\Actions\ChangeBookingStatus;
 use App\Actions\CreateBooking;
 use App\Data\BookingData;
-use App\Enums\BookingStatus;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use Illuminate\Http\RedirectResponse;
